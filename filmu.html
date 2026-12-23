@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
     <title>ОЧЕНЬ СКАЗОЧНЫЕ ДЕЛА (2026) смотреть онлайн</title>
+
     <style>
         html, body {
             width: 100%;
@@ -13,15 +14,33 @@
             padding: 0;
             background: #000;
         }
+
         #pano {
             width: 100%;
             height: 100%;
+        }
+
+        #loader-error {
+            display: none;
+            position: fixed;
+            z-index: 99999;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            background: #600;
+            color: #fff;
+            font: 16px Arial;
+            overflow-wrap: anywhere;
         }
     </style>
 </head>
 <body>
 
 <div id="pano"></div>
+<div id="loader-error"></div>
+
 <script src="krpano.js"></script>
 
 <script>
@@ -29,6 +48,24 @@
     const params = new URLSearchParams(location.search);
     const id = params.get("id");
     const domain = "https://tv-kinau.github.io";
+
+    function showError(message) {
+        const box = document.getElementById("loader-error");
+        box.style.display = "block";
+        box.textContent = "Ошибка загрузки: " + message;
+    }
+
+    if (!id) {
+        showError("В ссылке отсутствует параметр id");
+        return;
+    }
+
+    const postUrl = domain + "/" + encodeURIComponent(id) + ".html";
+
+    if (typeof embedpano !== "function") {
+        showError("Не загружен krpano.js");
+        return;
+    }
 
     embedpano({
         swf: "krpano.swf",
@@ -39,48 +76,26 @@
         passQueryParameters: "xml",
 
         onready: function () {
-            if (!id) return;
+            fetch(postUrl)
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error("HTTP " + response.status + " — " + postUrl);
+                    }
+                    return response.text();
+                })
+                .then(function (html) {
+                    if (!html.trim()) {
+                        throw new Error("Файл поста пустой");
+                    }
 
-            fetch(
-                domain + "/" +
-                encodeURIComponent(id) + ".html"
-            )
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("HTTP " + response.status);
-                }
-                return response.text();
-            })
-            .then(html => {
-                document.open();
-                document.write(html);
-                document.close();
-            })
-            .catch(error => console.error("Loader error:", error));
+                    document.open();
+                    document.write(html);
+                    document.close();
+                })
+                .catch(function (error) {
+                    showError(error.message);
+                });
         }
     });
 })();
 </script>
-
-<script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    "name": "ОЧЕНЬ СКАЗОЧНЫЕ ДЕЛА (2026) смотреть онлайн",
-    "description": "ОЧЕНЬ СКАЗОЧНЫЕ ДЕЛА ПРЯМОЙ ЭФИР ФИЛЬМ 2026 СМОТРЕТЬ ОНЛАЙН ПРЯМАЯ ТРАНСЛЯЦИЯ Смотрите Фильм ОЧЕНЬ СКАЗОЧНЫЕ ДЕЛА в прямом эфире прямо...",
-    "uploadDate": "2026-12-22T00:00:07+02:00",
-    "thumbnailUrl": "https://static.okko.tv/images/v4/3d7dbe7a-e0c9-476b-a341-9d3090f8db9c?scale=1&quality=80",
-    "contentUrl": "https://hdtv.unews.media/video6050cc067.mp4",
-    "duration": "PT2H53M51S",
-    "publication": {
-        "@type": "BroadcastEvent",
-        "name": "ОЧЕНЬ СКАЗОЧНЫЕ ДЕЛА (2026) смотреть онлайн",
-        "isLiveBroadcast": true,
-        "startDate": "2026-12-22T00:00:07+02:00",
-        "endDate": "2026-12-22T23:59:55+02:00"
-    }
-}
-</script>
-
-</body>
-</html>
